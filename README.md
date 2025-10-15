@@ -16,23 +16,3 @@ Proyecto simple en Java con MVC en español.
 
 **En resumen:** "Agrupa a los parecidos juntos y separa a los muy diferentes"
 
-### Ejecutar
-
-```bash
-mvn clean test
-mvn clean package
-```
-
-### Estructura simple
-
-- `src/main/java/tp2/modelo`: `Usuario`, `Similaridad`, `GrafoCompleto`, `Kruskal`, `Agrupador`
-- `src/main/java/tp2/controlador`: `Controlador`
-- `src/main/java/tp2/vista`: `Consola`
-- `src/test/java/tp2`: tests básicos
-- `docs/`: diseño breve
-
-### Requisitos
-- Java 17+
-- Maven 3.9+
-
-

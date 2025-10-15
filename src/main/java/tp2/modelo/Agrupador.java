@@ -10,26 +10,46 @@ import java.util.Set;
 public class Agrupador {
     public List<Set<Usuario>> agruparEnDos(List<Usuario> usuarios) {
         if (usuarios == null || usuarios.size() < 2) {
-            List<Set<Usuario>> unico = new ArrayList<>();
-            unico.add(new HashSet<>(usuarios == null ? List.of() : usuarios));
-            return unico;
+            List<Set<Usuario>> resultado = new ArrayList<>();
+            resultado.add(new HashSet<>(usuarios == null ? List.of() : usuarios));
+            return resultado;
         }
-        GrafoCompleto grafoCompleto = new GrafoCompleto(usuarios);
-        List<Arista> arbolGeneradorMinimo = new Kruskal().mst(grafoCompleto);
-        Arista aristaMayorPeso = arbolGeneradorMinimo.stream()
-            .max((primera, segunda) -> Integer.compare(primera.peso, segunda.peso))
-            .get();
+        
+        GrafoCompleto grafo = new GrafoCompleto(usuarios);
+        List<Arista> mst = new Kruskal().mst(grafo);
+        
+        // Encontrar la arista mas pesada
+        Arista aristaMasPesada = mst.get(0);
+        for (Arista arista : mst) {
+            if (arista.peso > aristaMasPesada.peso) {
+                aristaMasPesada = arista;
+            }
+        }
 
+        // Construir grafo sin la arista mas pesada
         Map<Usuario, List<Usuario>> adyacencias = new HashMap<>();
-        for (Usuario usuario : grafoCompleto.getUsuarios()) adyacencias.put(usuario, new ArrayList<>());
-        for (Arista arista : arbolGeneradorMinimo) if (arista != aristaMayorPeso) {
-            adyacencias.get(arista.usuarioA).add(arista.usuarioB);
-            adyacencias.get(arista.usuarioB).add(arista.usuarioA);
+        for (Usuario usuario : grafo.getUsuarios()) {
+            adyacencias.put(usuario, new ArrayList<>());
         }
+        
+        for (Arista arista : mst) {
+            if (arista != aristaMasPesada) {
+                adyacencias.get(arista.usuarioA).add(arista.usuarioB);
+                adyacencias.get(arista.usuarioB).add(arista.usuarioA);
+            }
+        }
+        
+        // Encontrar componentes
         Set<Usuario> grupoA = new HashSet<>();
         Set<Usuario> grupoB = new HashSet<>();
-        recorrerComponenteEnProfundidad(aristaMayorPeso.usuarioA, adyacencias, new HashSet<>(), grupoA);
-        for (Usuario usuario : grafoCompleto.getUsuarios()) if (!grupoA.contains(usuario)) grupoB.add(usuario);
+        recorrerComponenteEnProfundidad(aristaMasPesada.usuarioA, adyacencias, new HashSet<>(), grupoA);
+        
+        for (Usuario usuario : grafo.getUsuarios()) {
+            if (!grupoA.contains(usuario)) {
+                grupoB.add(usuario);
+            }
+        }
+        
         List<Set<Usuario>> resultado = new ArrayList<>();
         resultado.add(grupoA);
         resultado.add(grupoB);

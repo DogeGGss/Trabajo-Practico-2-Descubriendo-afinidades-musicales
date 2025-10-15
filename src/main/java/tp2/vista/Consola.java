@@ -25,14 +25,12 @@ public class Consola {
                 int interesUrbano = leerEntero(scanner, "Urbano (1-5): ");
                 controlador.agregarUsuario(new Usuario(nombre, interesTango, interesFolclore, interesRock, interesUrbano));
             } else if ("2".equals(opcion)) {
-                System.out.println("=== USUARIOS CARGADOS ===");
+                System.out.println("Usuarios:");
                 for (Usuario usuario : controlador.obtenerUsuarios()) {
-                    System.out.println("Nombre: " + usuario.getNombre());
-                    System.out.println("  Tango: " + usuario.getTango() + 
-                                     ", Folclore: " + usuario.getFolclore() + 
-                                     ", Rock: " + usuario.getRock() + 
-                                     ", Urbano: " + usuario.getUrbano());
-                    System.out.println();
+                    System.out.println(usuario.getNombre() + " - T:" + usuario.getTango() + 
+                                     " F:" + usuario.getFolclore() + 
+                                     " R:" + usuario.getRock() + 
+                                     " U:" + usuario.getUrbano());
                 }
             } else if ("3".equals(opcion)) {
                 List<Set<Usuario>> grupos = controlador.agruparEnDos();
@@ -48,8 +46,13 @@ public class Consola {
 
     private int leerEntero(Scanner scanner, String etiqueta) {
         while (true) {
-            try { System.out.print(etiqueta); return Integer.parseInt(scanner.nextLine()); }
-            catch (NumberFormatException e) { System.out.println("Inválido"); }
+            try { 
+                System.out.print(etiqueta); 
+                return Integer.parseInt(scanner.nextLine()); 
+            }
+            catch (NumberFormatException e) { 
+                System.out.println("Error, ingresa un numero"); 
+            }
         }
     }
 }
