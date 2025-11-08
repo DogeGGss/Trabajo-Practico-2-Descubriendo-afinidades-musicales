@@ -1,5 +1,9 @@
 package tp2.modelo;
 
+import tp2.modelo.grafo.Arista;
+import tp2.modelo.grafo.Grafo;
+import tp2.modelo.grafo.Kruskal;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,36 +19,47 @@ public class Agrupador {
             return resultado;
         }
         
-        GrafoCompleto grafo = new GrafoCompleto(usuarios);
-        List<Arista> mst = new Kruskal().mst(grafo);
+        // Construir grafo completo
+        Grafo<Usuario> grafo = GrafoCompleto.construir(usuarios);
         
-        // Encontrar la arista mas pesada
-        Arista aristaMasPesada = mst.get(0);
-        for (Arista arista : mst) {
-            if (arista.peso > aristaMasPesada.peso) {
+        // Calcular MST
+        Kruskal kruskal = new Kruskal();
+        Grafo<Usuario> mst = kruskal.calcularMST(grafo);
+        
+        // Encontrar la arista más pesada del MST
+        Arista<Usuario> aristaMasPesada = null;
+        for (Arista<Usuario> arista : mst.getAristas()) {
+            if (aristaMasPesada == null || arista.getPeso() > aristaMasPesada.getPeso()) {
                 aristaMasPesada = arista;
             }
         }
 
-        // Construir grafo sin la arista mas pesada
+        // Si no hay aristas, retornar un solo grupo
+        if (aristaMasPesada == null) {
+            List<Set<Usuario>> resultado = new ArrayList<>();
+            resultado.add(new HashSet<>(usuarios));
+            return resultado;
+        }
+
+        // Construir grafo sin la arista más pesada
         Map<Usuario, List<Usuario>> adyacencias = new HashMap<>();
-        for (Usuario usuario : grafo.getUsuarios()) {
+        for (Usuario usuario : mst.getNodos()) {
             adyacencias.put(usuario, new ArrayList<>());
         }
         
-        for (Arista arista : mst) {
-            if (arista != aristaMasPesada) {
-                adyacencias.get(arista.usuarioA).add(arista.usuarioB);
-                adyacencias.get(arista.usuarioB).add(arista.usuarioA);
+        for (Arista<Usuario> arista : mst.getAristas()) {
+            if (!arista.equals(aristaMasPesada)) {
+                adyacencias.get(arista.getNodoA()).add(arista.getNodoB());
+                adyacencias.get(arista.getNodoB()).add(arista.getNodoA());
             }
         }
         
-        // Encontrar componentes
+        // Encontrar componentes conexas (dos grupos)
         Set<Usuario> grupoA = new HashSet<>();
         Set<Usuario> grupoB = new HashSet<>();
-        recorrerComponenteEnProfundidad(aristaMasPesada.usuarioA, adyacencias, new HashSet<>(), grupoA);
+        recorrerComponenteEnProfundidad(aristaMasPesada.getNodoA(), adyacencias, new HashSet<>(), grupoA);
         
-        for (Usuario usuario : grafo.getUsuarios()) {
+        for (Usuario usuario : mst.getNodos()) {
             if (!grupoA.contains(usuario)) {
                 grupoB.add(usuario);
             }
@@ -63,8 +78,9 @@ public class Agrupador {
         if (visitados.contains(usuarioActual)) return;
         visitados.add(usuarioActual);
         acumulado.add(usuarioActual);
-        for (Usuario vecino : adyacencias.get(usuarioActual))
+        for (Usuario vecino : adyacencias.get(usuarioActual)) {
             recorrerComponenteEnProfundidad(vecino, adyacencias, visitados, acumulado);
+        }
     }
 }
 

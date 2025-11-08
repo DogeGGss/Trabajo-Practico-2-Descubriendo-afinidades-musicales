@@ -1,26 +1,44 @@
 package tp2.modelo;
 
-import java.util.ArrayList;
+import tp2.modelo.grafo.Grafo;
+
 import java.util.List;
 
+/**
+ * Construye un grafo completo a partir de una lista de usuarios,
+ * donde cada par de usuarios está conectado por una arista
+ * cuyo peso es la diferencia de similaridad entre ellos.
+ */
 public class GrafoCompleto {
-    private final List<Usuario> usuarios;
-    private final List<Arista> aristas;
-
-    public GrafoCompleto(List<Usuario> usuarios) {
-        this.usuarios = new ArrayList<>(usuarios);
-        this.aristas = new ArrayList<>();
-        for (int indiceA = 0; indiceA < usuarios.size(); indiceA++) {
-            for (int indiceB = indiceA + 1; indiceB < usuarios.size(); indiceB++) {
-                Usuario usuarioA = usuarios.get(indiceA);
-                Usuario usuarioB = usuarios.get(indiceB);
-                aristas.add(new Arista(usuarioA, usuarioB, Similaridad.entre(usuarioA, usuarioB)));
+    
+    /**
+     * Construye un grafo completo donde cada par de usuarios
+     * está conectado por una arista con peso igual a la diferencia
+     * de similaridad entre ellos.
+     */
+    public static Grafo<Usuario> construir(List<Usuario> usuarios) {
+        if (usuarios == null) {
+            throw new IllegalArgumentException("La lista de usuarios no puede ser null");
+        }
+        
+        Grafo<Usuario> grafo = new Grafo<>();
+        
+        // Agregar todos los usuarios como nodos
+        for (Usuario usuario : usuarios) {
+            grafo.agregarNodo(usuario);
+        }
+        
+        // Agregar aristas entre todos los pares de usuarios
+        for (int i = 0; i < usuarios.size(); i++) {
+            for (int j = i + 1; j < usuarios.size(); j++) {
+                Usuario usuarioA = usuarios.get(i);
+                Usuario usuarioB = usuarios.get(j);
+                int peso = Similaridad.entre(usuarioA, usuarioB);
+                grafo.agregarArista(usuarioA, usuarioB, peso);
             }
         }
+        
+        return grafo;
     }
-
-    public List<Usuario> getUsuarios() { return usuarios; }
-    public List<Arista> getAristas() { return aristas; }
 }
-
 
